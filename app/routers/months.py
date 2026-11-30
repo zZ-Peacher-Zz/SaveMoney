@@ -14,6 +14,7 @@ from app.dependencies import Ledger, current_ledger
 from app.helpers import month_bounds, validate_month
 from app.models.user import User
 from app.models.savings import SavingsGoal, AnnualSavingsGoal
+from app.models.planning import IncomeEntry, CategoryBudget, RecurringExpense, RecurringPayment
 from app.schemas.finance import IncomePayload
 
 router = APIRouter()
@@ -34,6 +35,9 @@ def year_savings_summary(year: str, db: Session = Depends(get_db), ledger: Ledge
     Income, Expense = ledger.income, ledger.expense
     income = db.scalar(select(func.coalesce(func.sum(Income.amount), 0)).where(
         ledger.filter(Income), Income.month >= f"{year}-01", Income.month <= f"{year}-12"))
+    income += db.scalar(select(func.coalesce(func.sum(IncomeEntry.amount), 0)).where(
+        IncomeEntry.scope == savings_scope(ledger), IncomeEntry.income_date >= date(int(year), 1, 1),
+        IncomeEntry.income_date < date(int(year) + 1, 1, 1)))
     expense = db.scalar(select(func.coalesce(func.sum(Expense.amount), 0)).where(
         ledger.filter(Expense), Expense.expense_date >= date(int(year), 1, 1), Expense.expense_date < date(int(year) + 1, 1, 1)))
     goal = db.get(AnnualSavingsGoal, (savings_scope(ledger), year))
@@ -83,6 +87,10 @@ def get_summary(month: str, db: Session = Depends(get_db), ledger: Ledger = Depe
     ).all()
     income = sum(row.amount for row in income_rows)
     my_income = sum(row.amount for row in income_rows if row.user_id == ledger.user.id)
+    entries = db.scalars(select(IncomeEntry).where(IncomeEntry.scope == savings_scope(ledger),
+        IncomeEntry.income_date >= start, IncomeEntry.income_date < end)).all()
+    income += sum(row.amount for row in entries)
+    my_income += sum(row.amount for row in entries if row.user_id == ledger.user.id)
 
     expenses = db.scalars(
         select(Expense)
@@ -162,6 +170,10 @@ def clear_month(month: str, db: Session = Depends(get_db), ledger: Ledger = Depe
         delete(MonthlyIncome).where(MonthlyIncome.month == month, ledger.filter(MonthlyIncome))
     )
     db.execute(delete(SavingsGoal).where(SavingsGoal.scope == savings_scope(ledger), SavingsGoal.month == month))
+    db.execute(delete(IncomeEntry).where(IncomeEntry.scope == savings_scope(ledger), IncomeEntry.income_date >= start, IncomeEntry.income_date < end))
+    db.execute(delete(CategoryBudget).where(CategoryBudget.scope == savings_scope(ledger), CategoryBudget.month == month))
+    rules = select(RecurringExpense.id).where(RecurringExpense.scope == savings_scope(ledger))
+    db.execute(delete(RecurringPayment).where(RecurringPayment.rule_id.in_(rules), RecurringPayment.month == month))
     db.commit()
 
 

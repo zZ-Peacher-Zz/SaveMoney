@@ -1,11 +1,13 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
+from sqlalchemy import select, delete
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.dependencies import Ledger, current_ledger
 from app.helpers import month_bounds, serialize_ledger_expense
 from app.schemas.finance import ExpensePayload
+from app.models.planning import RecurringExpense, RecurringPayment
+from app.routers.months import savings_scope
 
 router = APIRouter()
 
@@ -73,5 +75,7 @@ def delete_expense(expense_id: int, db: Session = Depends(get_db), ledger: Ledge
     if not ledger.can_edit(item):
         raise HTTPException(status_code=403, detail="Only the author or group owner can change this expense")
 
+    rules = select(RecurringExpense.id).where(RecurringExpense.scope == savings_scope(ledger))
+    db.execute(delete(RecurringPayment).where(RecurringPayment.rule_id.in_(rules), RecurringPayment.expense_id == item.id))
     db.delete(item)
     db.commit()

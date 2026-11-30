@@ -1,0 +1,37 @@
+<dialog id="incomeHistoryDialog" class="family-dialog finance-dialog" aria-labelledby="incomeHistoryTitle">
+  <header class="family-dialog-header"><h2 id="incomeHistoryTitle">Lịch sử thu nhập</h2><button id="closeIncomeHistory" type="button" class="button ghost">Đóng</button></header>
+  <div class="family-dialog-content"><p class="finance-scope"></p><div id="incomeHistoryList" class="finance-list" aria-live="polite"></div></div>
+</dialog>
+<dialog id="budgetsDialog" class="family-dialog finance-dialog" aria-labelledby="budgetsTitle">
+  <header class="family-dialog-header"><h2 id="budgetsTitle">Ngân sách danh mục</h2><button id="closeBudgets" type="button" class="button ghost">Đóng</button></header>
+  <div class="family-dialog-content"><p class="finance-scope"></p><p>Hạn mức riêng cho tháng đang chọn. Cảnh báo khi đã dùng từ 80%.</p>
+    <div id="budgetsList" class="finance-list" aria-live="polite"></div>
+    <form id="budgetForm">
+      <label><span>Danh mục</span><select id="budgetCategory" class="form-control" required></select></label>
+      <label><span>Hạn mức (₫)</span><input id="budgetAmount" class="form-control" inputmode="numeric" data-money-input data-min-amount="1" required></label>
+      <button class="button primary" type="submit">Lưu hạn mức</button>
+    </form>
+  </div>
+</dialog>
+<dialog id="recurringDialog" class="family-dialog finance-dialog" aria-labelledby="recurringTitle">
+  <header class="family-dialog-header"><h2 id="recurringTitle">Khoản chi định kỳ</h2><button id="closeRecurring" type="button" class="button ghost">Đóng</button></header>
+  <div class="family-dialog-content"><p class="finance-scope"></p><p>Lặp mỗi tháng từ tháng tạo. Chỉ ghi vào lịch sử khi bạn xác nhận thanh toán. Ngày 29–31 được chuyển về cuối tháng nếu cần.</p>
+    <div id="recurringList" class="finance-list" aria-live="polite"></div>
+    <form id="recurringForm">
+      <h3 id="recurringFormTitle">Thêm khoản định kỳ</h3>
+      <label><span>Danh mục</span><select id="recurringCategory" class="form-control" required></select></label>
+      <label><span>Số tiền (₫)</span><input id="recurringAmount" class="form-control" inputmode="numeric" data-money-input data-min-amount="1" required></label>
+      <label><span>Ngày thanh toán hằng tháng</span><input id="recurringDay" class="form-control" type="number" min="1" max="31" value="1" required></label>
+      <label><span>Nội dung</span><input id="recurringNote" class="form-control" maxlength="255" placeholder="Tiền nhà, internet…"></label>
+      <label class="finance-checkbox"><input id="recurringActive" type="checkbox" checked><span>Đang hoạt động</span></label>
+      <div class="form-actions"><button class="button primary" type="submit">Lưu khoản định kỳ</button><button id="cancelRecurringEdit" class="button ghost hidden" type="button">Hủy sửa</button></div>
+    </form>
+  </div>
+</dialog>
+<dialog id="comparisonDialog" class="family-dialog finance-dialog" aria-labelledby="comparisonTitle">
+  <header class="family-dialog-header"><h2 id="comparisonTitle">So sánh tháng</h2><button id="closeComparison" type="button" class="button ghost">Đóng</button></header>
+  <div class="family-dialog-content"><p class="finance-scope"></p>
+    <label><span>So với tháng</span><input id="comparisonMonth" type="month" class="form-control" required></label>
+    <div id="comparisonContent" class="finance-list" aria-live="polite"></div>
+  </div>
+</dialog>

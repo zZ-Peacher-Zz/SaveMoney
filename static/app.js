@@ -172,7 +172,7 @@ function showToast(message) {
 }
 
 async function api(url, options = {}) {
-  if (url.startsWith("/api/months/") || url.startsWith("/api/years/") || url.startsWith("/api/expenses")) url = ledgerUrl(url);
+  if (url.startsWith("/api/months/") || url.startsWith("/api/years/") || url.startsWith("/api/expenses") || url.startsWith("/api/finance/")) url = ledgerUrl(url);
   const response = await fetch(url, {
     headers: {
       "Content-Type": "application/json",
@@ -534,68 +534,6 @@ async function deleteExpense(id) {
     showToast(error.message);
   }
 }
-
-let incomeRequestVersion = 0;
-let incomeReady = false;
-document.addEventListener("click", async event => {
-  if (!event.target.closest("#openIncomeDialog")) return;
-  const request = ++incomeRequestVersion;
-  const version = accountVersion;
-  const month = monthPicker.value;
-  const ledger = ledgerPicker.value;
-  incomeReady = false;
-  incomeInput.disabled = true;
-  const button = document.getElementById("saveIncomeBtn");
-  button.disabled = true;
-  MoneyInput.set(incomeInput, "");
-  FieldErrors.clear(incomeInput);
-  const status = document.getElementById("incomeLoadStatus");
-  status.textContent = "Đang tải thu nhập đã lưu...";
-  document.getElementById("incomePeriod").textContent = `Tháng ${month.split("-").reverse().join("/")} · ${selectedGroup()?.name || "Cá nhân"}`;
-  try {
-    const summary = await api(`/api/months/${month}/summary`, {cache: "no-store"});
-    if (request !== incomeRequestVersion || version !== accountVersion || month !== monthPicker.value || ledger !== ledgerPicker.value) return;
-    MoneyInput.set(incomeInput, summary.my_income);
-    document.getElementById("incomeTitle").textContent = summary.my_income > 0 ? "Chỉnh sửa thu nhập của bạn" : "Thêm thu nhập của bạn";
-    status.textContent = "Nhập tổng thu nhập của bạn trong tháng. Khi lưu, số tiền mới sẽ thay thế số đã nhập trước đó.";
-    incomeReady = true;
-  } catch (error) {
-    if (request === incomeRequestVersion) FieldErrors.report(error, {}, incomeInput);
-    status.textContent = "Không tải được thu nhập. Đóng và mở lại để thử lại.";
-  } finally {
-    if (request === incomeRequestVersion) {
-      incomeInput.disabled = false;
-      button.disabled = !incomeReady;
-    }
-  }
-});
-document.getElementById("incomeDialog").addEventListener("close", () => {
-  incomeRequestVersion++;
-  incomeReady = false;
-  incomeInput.disabled = false;
-});
-
-document.getElementById("incomeForm").addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!incomeReady) return;
-  if (!FieldErrors.validate(incomeInput)) return;
-  const button = document.getElementById("saveIncomeBtn");
-  button.disabled = true;
-  try {
-    await api(`/api/months/${monthPicker.value}/income`, {
-      method: "PUT",
-      body: JSON.stringify({
-        amount: MoneyInput.parse(incomeInput)
-      })
-    });
-
-    document.getElementById("incomeDialog").close();
-    await loadAll();
-    showToast("Đã cập nhật thu nhập");
-  } catch (error) {
-    FieldErrors.report(error, {amount:incomeInput}, incomeInput);
-  } finally { button.disabled = false; }
-});
 
 expenseForm.addEventListener("submit", async event => {
   event.preventDefault();

@@ -6,7 +6,11 @@
     ["insightDialog", "openInsight", "closeInsight"],
     ["passwordDialog", "openPasswordDialog", "closePasswordDialog"],
     ["savingsGoalDialog", "openSavingsGoal", "closeSavingsGoal"],
-    ["editExpenseDialog", null, "closeEditExpense"]
+    ["editExpenseDialog", null, "closeEditExpense"],
+    ["incomeHistoryDialog", "openIncomeHistory", "closeIncomeHistory"],
+    ["budgetsDialog", "openBudgets", "closeBudgets"],
+    ["recurringDialog", "openRecurring", "closeRecurring"],
+    ["comparisonDialog", "openComparison", "closeComparison"]
   ]) {
     const dialog = document.getElementById(dialogId);
     let scrollY = 0;

@@ -11,7 +11,7 @@ MONTH_RE = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
 def validate_month(month: str) -> str:
-    if not MONTH_RE.match(month):
+    if not MONTH_RE.match(month) or not 1 <= int(month[:4]) <= 9998:
         raise HTTPException(status_code=400, detail="month must be YYYY-MM")
     return month
 

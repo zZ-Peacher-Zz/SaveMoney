@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Heo &#272;&#7845;t - Thu chi gia &#273;&#236;nh</title>
+  <link rel="stylesheet" href="/static/finance-tools.css?v=1">
   <link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css?v=6.0.0-alpha.1">
   <link rel="stylesheet" href="/static/calendar.css?v=2">
   <link rel="stylesheet" href="/static/styles.css?v=20261122-savings-periods-1">
@@ -84,7 +85,13 @@
 
     </div>
 
-    <div class="savings-goal-launcher"><button id="openSavingsGoal" type="button" class="btn btn-subtle button secondary" aria-haspopup="dialog" aria-controls="savingsGoalDialog">M&#7909;c ti&#234;u ti&#7871;t ki&#7879;m</button></div>
+    <nav class="finance-tools" aria-label="Quản lý thu chi">
+      <button id="openIncomeHistory" type="button" class="button secondary" aria-haspopup="dialog" aria-controls="incomeHistoryDialog">Lịch sử thu nhập</button>
+      <button id="openBudgets" type="button" class="button secondary" aria-haspopup="dialog" aria-controls="budgetsDialog">Ngân sách danh mục</button>
+      <button id="openRecurring" type="button" class="button secondary" aria-haspopup="dialog" aria-controls="recurringDialog">Chi định kỳ</button>
+      <button id="openComparison" type="button" class="button secondary" aria-haspopup="dialog" aria-controls="comparisonDialog">So sánh tháng</button>
+      <button id="openSavingsGoal" type="button" class="button secondary" aria-haspopup="dialog" aria-controls="savingsGoalDialog">Mục tiêu tiết kiệm</button>
+    </nav>
     <section id="budgetAlert" class="alert hidden">
       Chi tiêu tháng này đã vượt thu nhập.
     </section>
@@ -184,6 +191,7 @@
     </main>
   </div>
 
+  {% include "finance_dialogs.html" %}
   <dialog id="editExpenseDialog" class="family-dialog finance-dialog" aria-labelledby="editExpenseTitle">
     <header class="family-dialog-header"><h2 id="editExpenseTitle">Sửa khoản chi</h2><button id="closeEditExpense" type="button" class="btn btn-subtle button ghost">Đóng</button></header>
     <div id="editExpenseContent" class="family-dialog-content"></div>
@@ -239,10 +247,13 @@
     <header class="family-dialog-header"><h2 id="incomeTitle">Thu nhập tháng</h2><button id="closeIncomeDialog" type="button" class="btn btn-subtle button ghost">Đóng</button></header>
     <div class="family-dialog-content">
       <p id="incomePeriod"></p>
-      <p id="incomeLoadStatus" role="status"></p>
-      <p id="incomeHint" class="hidden">Nhập tổng phần thu nhập bạn góp vào gia đình trong tháng. Số tiền này thay thế mức đóng góp đã lưu của bạn, không cộng thêm.</p>
+      <p id="incomeLoadStatus" role="status">Mỗi lần thêm là một khoản thu riêng, được cộng vào thu nhập tổng.</p>
+      <p id="incomeHint" class="hidden">Khoản thu được ghi vào sổ gia đình đang chọn.</p>
       <form id="incomeForm">
-        <label for="incomeInput"><span>Thu nhập của bạn trong tháng (₫)</span><input class="form-control" id="incomeInput" type="text" inputmode="numeric" data-money-input data-min-amount="0" required placeholder="Ví dụ 20.000.000"></label>
+        <label id="incomeDateField"><span>Ngày nhận</span><input class="form-control" id="incomeDate" type="date" required></label>
+        <label id="incomeSourceField"><span>Nguồn thu</span><input class="form-control" id="incomeSource" maxlength="50" required placeholder="Lương, thưởng, góp tiền…"></label>
+        <label for="incomeInput"><span>Số tiền (₫)</span><input class="form-control" id="incomeInput" type="text" inputmode="numeric" data-money-input data-min-amount="1" required placeholder="Ví dụ 20.000.000"></label>
+        <label id="incomeNoteField"><span>Ghi chú</span><input class="form-control" id="incomeNote" maxlength="255"></label>
         <button id="saveIncomeBtn" type="submit" class="btn btn-solid button primary">Lưu thu nhập</button>
       </form>
     </div>
@@ -304,13 +315,14 @@
   <button id="familyChatLauncher" class="chat-launcher" type="button" aria-label="Ch&#7885;n s&#7893; gia &#273;&#236;nh &#273;&#7875; chat" aria-haspopup="dialog" aria-controls="familyChat" aria-expanded="false" disabled><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l-3 2V11.5A8.5 8.5 0 0 1 9.5 3h3a8.5 8.5 0 0 1 8.5 8.5Z"/><path d="M6 11h2m3 0h2m3 0h2"/></svg></button>
   <div id="toast" class="app-toast hidden"></div>
   <script src="/static/field-errors.js?v=2"></script>
-  <script src="/static/family-dialog.js?v=8"></script>
+  <script src="/static/family-dialog.js?v=9"></script>
   <script src="/static/money-input.js?v=1"></script>
   <script src="/static/avatar-crop.js"></script>
   <script src="/static/ledger-picker.js?v=1"></script>
-  <script src="/static/app.js?v=20261125-income-edit-1"></script>
+  <script src="/static/app.js?v=20261130-finance-1"></script>
+  <script src="/static/finance-tools.js?v=1"></script>
   <script src="/static/family-chat.js?v=8"></script>
-  <script defer src="/static/calendar.js?v=6"></script>
+  <script defer src="/static/calendar.js?v=7"></script>
   <script src="/static/presence.js?v=1"></script>
   {% include "music_player.html" %}
 </body>
