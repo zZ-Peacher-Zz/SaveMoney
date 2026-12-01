@@ -1134,7 +1134,19 @@ body:not(.auth-page) > .music-player { position: fixed; left: 16px; right: auto;
 #ledgerPicker[hidden] { display: none; }
 .shadcn-date-field { position: relative; display: block; min-width: 0; width: 100%; }
 .shadcn-date-input[readonly] { cursor: pointer; background-color: #fff; }
-.shadcn-date-popover { position: absolute; top: calc(100% + 8px); left: 0; z-index: 60; width: 280px; max-width: calc(100vw - 24px); border: 1px solid #e5def7; border-radius: 16px; background: #fff; color: #1c2433; box-shadow: 0 16px 40px #33245f26; font-family: inherit; }
+.shadcn-date-popover { position: fixed; inset: auto; margin: 0; padding: 0; z-index: 1000; width: 280px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); overflow: auto; overscroll-behavior: contain; border: 1px solid #e5def7; border-radius: 16px; background: #fff; color: #1c2433; box-shadow: 0 16px 40px #33245f26; font-family: inherit; text-shadow: none; }
+.shadcn-date-popover::backdrop { background: transparent; pointer-events: none; }
+.shadcn-date-popover .rdp-nav { pointer-events: none; }
+.shadcn-date-popover .rdp-nav button { pointer-events: auto; }
+.shadcn-date-popover .rdp-dropdowns, .shadcn-date-popover .rdp-caption_label { color: #1c2433; }
+.month-calendar { padding: 12px; }
+.month-calendar-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.month-calendar-heading button { width: 44px; height: 44px; border-radius: 8px; background: #f4f2fa; color: #1c2433; }
+.month-calendar-heading select { width: auto; min-width: 100px; height: 44px; margin: 0; padding: 8px; color: #1c2433; background: #fff; }
+.month-calendar-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.month-calendar-grid button { min-height: 44px; padding: 8px 4px; border-radius: 8px; background: #f4f2fa; color: #1c2433; white-space: normal; }
+.month-calendar-grid button:hover, .month-calendar-grid button:focus-visible { background: #e8e0fc; outline: 2px solid #7964da; outline-offset: -2px; }
+.month-calendar-grid button[aria-pressed="true"] { background: #7964da; color: #fff; }
 .shadcn-date-popover [data-slot="calendar"] { --cell-size: 32px; width: 100%; padding: 12px; }
 .shadcn-date-popover table { width: 100%; min-width: 0; margin: 0; }
 .shadcn-date-popover th, .shadcn-date-popover td { border: 0; padding: 0; background: transparent; text-align: center; }
@@ -1256,3 +1268,5 @@ body:not(.auth-page) > .music-player { position: fixed; left: 16px; right: auto;
 .is-loading .savings-goal-launcher { display: none; }
 .savings-period-label { display: grid; gap: 8px; margin-bottom: 16px; font-size: 14px; }
 #savingsGoalLoadStatus { color: var(--muted); margin-bottom: 16px; }
+
+.header .header-actions { display: flex; align-items: center; justify-content: flex-end; flex: 0 0 auto; width: auto; margin-left: auto; }
