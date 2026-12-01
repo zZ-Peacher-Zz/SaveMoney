@@ -33,6 +33,13 @@ function DatePicker({input, wrapper, monthOnly}) {
   const [month, setMonth] = React.useState(new Date());
   const [bounds, setBounds] = React.useState({});
   const popup = React.useRef();
+  function choose(date) {
+    input.value = iso(date, monthOnly);
+    setSelected(date); setOpen(false);
+    input.dispatchEvent(new Event("input", {bubbles: true}));
+    input.dispatchEvent(new Event("change", {bubbles: true}));
+    input.focus({preventScroll: true});
+  }
   React.useEffect(() => {
     const show = () => {
       const date = parse(input.value);
@@ -43,6 +50,9 @@ function DatePicker({input, wrapper, monthOnly}) {
     };
     const keyboard = e => {
       if (["ArrowDown", "Enter", " "].includes(e.key)) { e.preventDefault(); show(); }
+      if (e.key === "Escape" && input.getAttribute("aria-expanded") === "true") {
+        e.preventDefault(); e.stopPropagation(); setOpen(false);
+      }
     };
     const outside = e => { if (!wrapper.contains(e.target)) setOpen(false); };
     const close = () => setOpen(false);
@@ -63,27 +73,56 @@ function DatePicker({input, wrapper, monthOnly}) {
   }, []);
   React.useLayoutEffect(() => {
     input.setAttribute("aria-expanded", String(open));
-    if (open && popup.current) {
-      popup.current.style.left = "0px";
-      const rect = popup.current.getBoundingClientRect();
-      if (rect.right > innerWidth - 12) popup.current.style.left = `${innerWidth - 12 - rect.right}px`;
-    }
-  }, [open]);
+    if (!open || !popup.current) return;
+    const node = popup.current;
+    node.showPopover?.();
+    const position = () => {
+      const anchor = input.getBoundingClientRect();
+      const viewport = window.visualViewport;
+      const left = viewport?.offsetLeft || 0, top = viewport?.offsetTop || 0;
+      const width = viewport?.width || innerWidth, height = viewport?.height || innerHeight;
+      node.style.maxHeight = `${Math.max(100, height - 24)}px`;
+      const rect = node.getBoundingClientRect();
+      const below = anchor.bottom + 8;
+      const y = below + rect.height <= top + height - 12 ? below : anchor.top - rect.height - 8;
+      node.style.left = `${Math.max(left + 12, Math.min(anchor.left, left + width - rect.width - 12))}px`;
+      node.style.top = `${Math.max(top + 12, Math.min(y, top + height - rect.height - 12))}px`;
+    };
+    position();
+    window.addEventListener("resize", position);
+    window.addEventListener("scroll", position, true);
+    window.visualViewport?.addEventListener("resize", position);
+    return () => {
+      node.hidePopover?.();
+      window.removeEventListener("resize", position);
+      window.removeEventListener("scroll", position, true);
+      window.visualViewport?.removeEventListener("resize", position);
+    };
+  }, [open, month]);
   if (!open) return null;
-  return <div ref={popup} id={`${input.id}Calendar`} className="shadcn-date-popover" role="dialog" aria-label={monthOnly ? "Chọn tháng" : "Chọn ngày"}
+  return <div ref={popup} popover="manual" id={`${input.id}Calendar`} className="shadcn-date-popover" role="dialog" aria-label={monthOnly ? "Chọn tháng" : "Chọn ngày"}
     onKeyDown={e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setOpen(false); input.focus(); } }}>
-    <Calendar mode="single" locale={vi} selected={selected} month={month} onMonthChange={setMonth}
+    {monthOnly ? <div className="month-calendar">
+      <div className="month-calendar-heading">
+        <button type="button" aria-label="Năm trước" disabled={month.getFullYear() <= 1970} onClick={() => setMonth(new Date(month.getFullYear()-1, 0, 1))}>‹</button>
+        <select aria-label="Chọn năm" value={month.getFullYear()} onChange={e => setMonth(new Date(Number(e.target.value), 0, 1))}>
+          {Array.from({length: 131}, (_, i) => 1970+i).map(y => <option key={y} value={y}>{y}</option>)}
+        </select>
+        <button type="button" aria-label="Năm sau" disabled={month.getFullYear() >= 2100} onClick={() => setMonth(new Date(month.getFullYear()+1, 0, 1))}>›</button>
+      </div>
+      <div className="month-calendar-grid" role="group" aria-label={`Các tháng năm ${month.getFullYear()}`}>
+        {Array.from({length: 12}, (_, m) => <button key={m} type="button" aria-label={`Tháng ${m+1} năm ${month.getFullYear()}`}
+          aria-pressed={selected?.getFullYear() === month.getFullYear() && selected?.getMonth() === m}
+          onClick={() => choose(new Date(month.getFullYear(), m, 1))}>Tháng {m+1}</button>)}
+      </div>
+    </div> : <Calendar mode="single" locale={vi} selected={selected} month={month} onMonthChange={setMonth}
       formatters={{formatMonthDropdown: date => date.toLocaleDateString("vi-VN", {month: "short"})}}
       captionLayout="dropdown" startMonth={new Date(1970, 0)} endMonth={new Date(2100, 11)}
       disabled={[...(bounds.min ? [{before: bounds.min}] : []), ...(bounds.max ? [{after: bounds.max}] : [])]}
       autoFocus onSelect={date => {
         if (!date) return;
-        input.value = iso(date, monthOnly);
-        setSelected(date); setOpen(false);
-        input.dispatchEvent(new Event("input", {bubbles: true}));
-        input.dispatchEvent(new Event("change", {bubbles: true}));
-        input.focus({preventScroll: true});
-      }} />
+        choose(date);
+      }} />}
     <button type="button" className="shadcn-calendar-close" onClick={() => {setOpen(false);input.focus();}}>Đóng lịch</button>
   </div>;
 }
