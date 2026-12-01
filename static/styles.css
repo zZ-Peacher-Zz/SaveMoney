@@ -1268,3 +1268,5 @@ body:not(.auth-page) > .music-player { position: fixed; left: 16px; right: auto;
 .is-loading .savings-goal-launcher { display: none; }
 .savings-period-label { display: grid; gap: 8px; margin-bottom: 16px; font-size: 14px; }
 #savingsGoalLoadStatus { color: var(--muted); margin-bottom: 16px; }
+
+.header .header-actions { display: flex; align-items: center; justify-content: flex-end; flex: 0 0 auto; width: auto; margin-left: auto; }

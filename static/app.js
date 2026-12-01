@@ -539,12 +539,6 @@ expenseForm.addEventListener("submit", async event => {
   event.preventDefault();
   if (!FieldErrors.validate(expenseForm)) return;
 
-  if (!dateInput.value.startsWith(monthPicker.value)) {
-    FieldErrors.set(dateInput, "Ng\u00e0y chi ti\u00eau ph\u1ea3i thu\u1ed9c th\u00e1ng \u0111ang ch\u1ecdn.");
-    dateInput.focus();
-    return;
-  }
-
   const payload = {
     expense_date: dateInput.value,
     category: categoryInput.value,
@@ -567,6 +561,7 @@ expenseForm.addEventListener("submit", async event => {
       showToast("Đã thêm khoản chi");
     }
 
+    monthPicker.value = payload.expense_date.slice(0, 7);
     if (editExpenseDialog.open) editExpenseDialog.close();
     resetForm();
     await loadAll();

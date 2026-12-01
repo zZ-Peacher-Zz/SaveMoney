@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/static/finance-tools.css?v=1">
   <link rel="stylesheet" href="/static/vendor/bootstrap/bootstrap.min.css?v=6.0.0-alpha.1">
   <link rel="stylesheet" href="/static/calendar.css?v=2">
-  <link rel="stylesheet" href="/static/styles.css?v=20261201-calendar-1">
+  <link rel="stylesheet" href="/static/styles.css?v=20261201-header-2">
 </head>
 <body>
   {% include "christmas_effects.html" %}
@@ -30,10 +30,6 @@
           </div>
           <input id="avatarInput" type="file" accept="image/png,image/jpeg,image/webp" class="hidden">
         </div>
-        <label class="month-label header-month">
-          <span class="sr-only">Tháng</span>
-          <input class="form-control" id="monthPicker" type="month">
-        </label>
       </div>
     </header>
 
@@ -261,6 +257,7 @@
   <dialog id="historyFilterDialog" class="family-dialog finance-dialog" aria-labelledby="historyFilterTitle">
     <header class="family-dialog-header"><h2 id="historyFilterTitle">Bộ lọc lịch sử chi tiêu</h2><button id="closeHistoryFilters" type="button" class="btn btn-subtle button ghost">Đóng</button></header>
     <div class="family-dialog-content">
+      <label><span>Th&#225;ng xem s&#7893;</span><input class="form-control" id="monthPicker" type="month"></label>
           <form id="historyFilters" class="history-filters" aria-label="B&#7897; l&#7885;c l&#7883;ch s&#7917; chi ti&#234;u">
             <label class="history-search"><span>T&#236;m ki&#7871;m</span><input class="form-control" id="historySearch" type="search" placeholder="Ghi ch&#250;, danh m&#7909;c, th&#224;nh vi&#234;n" maxlength="255"></label>
             <label><span>Danh m&#7909;c</span><select class="form-control" id="historyCategory"><option value="">T&#7845;t c&#7843; danh m&#7909;c</option></select></label>
@@ -319,7 +316,7 @@
   <script src="/static/money-input.js?v=1"></script>
   <script src="/static/avatar-crop.js"></script>
   <script src="/static/ledger-picker.js?v=1"></script>
-  <script src="/static/app.js?v=20261130-finance-1"></script>
+  <script src="/static/app.js?v=20261201-any-expense-date-1"></script>
   <script src="/static/finance-tools.js?v=1"></script>
   <script src="/static/family-chat.js?v=8"></script>
   <script defer src="/static/calendar.js?v=8"></script>
