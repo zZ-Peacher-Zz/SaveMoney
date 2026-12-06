@@ -15,3 +15,10 @@ class AnnualSavingsGoal(Base):
     scope: Mapped[str] = mapped_column(String(40), primary_key=True)
     year: Mapped[str] = mapped_column(String(4), primary_key=True)
     amount: Mapped[float] = mapped_column(Float)
+
+
+class OpeningBalance(Base):
+    __tablename__ = "ledger_opening_balances"
+    scope: Mapped[str] = mapped_column(String(40), primary_key=True)
+    month: Mapped[str] = mapped_column(String(7))
+    amount: Mapped[float] = mapped_column(Float)

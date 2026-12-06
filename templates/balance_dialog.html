@@ -1,0 +1,13 @@
+<dialog id="balanceSettingsDialog" class="family-dialog finance-dialog" aria-labelledby="balanceSettingsTitle">
+  <header class="family-dialog-header"><h2 id="balanceSettingsTitle">Số dư đầu kỳ</h2><button id="closeBalanceSettings" type="button" class="button ghost">Đóng</button></header>
+  <div class="family-dialog-content">
+    <p id="balanceScope"></p>
+    <p id="balanceLoadStatus" role="status"></p>
+    <p>Số tiền bạn có trước các giao dịch của tháng bắt đầu. Thu chi từ tháng này được cộng/trừ để tính số dư chuyển tiếp; dữ liệu trước đó vẫn được giữ trong lịch sử nhưng không cộng lại.</p>
+    <form id="balanceSettingsForm" class="hidden">
+      <label><span>Tháng bắt đầu</span><input id="openingBalanceMonth" type="month" class="form-control" required></label>
+      <label><span>Số tiền đầu kỳ (₫)</span><input id="openingBalanceAmount" class="form-control" inputmode="numeric" data-money-input data-min-amount="0" required></label>
+      <div class="form-actions"><button id="saveOpeningBalance" type="submit" class="button primary">Lưu số dư đầu kỳ</button><button id="removeOpeningBalance" type="button" class="button ghost hidden">Bỏ số dư đầu kỳ</button></div>
+    </form>
+  </div>
+</dialog>

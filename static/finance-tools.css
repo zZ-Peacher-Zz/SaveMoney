@@ -9,4 +9,8 @@
 .finance-warn { border-color: #d49c35; background: #fff9ed; }.finance-over { border-color: #cf5660; background: #fff0f1; }
 .finance-checkbox { display: flex; align-items: center; gap: 8px; }.finance-checkbox input { width: 20px; height: 20px; }
 .finance-scope { color: var(--muted); overflow-wrap: anywhere; }
+.piggy-total { display: block; font-size: 28px; line-height: 1.25; color: var(--primary); overflow-wrap: anywhere; }
+#piggyDetails { padding: 16px; margin-bottom: 24px; border: 1px solid var(--line); border-radius: 16px; }
+#piggyDetails p { margin: 12px 0; }.piggy-history summary { cursor: pointer; padding: 12px 0; }
+#openBalanceSettings { margin-top: 12px; min-height: 44px; max-width: 100%; white-space: normal; }
 @media(max-width:580px) { .finance-tools { justify-content: stretch; gap: 8px; }.finance-tools > button { flex: 1 1 calc(50% - 8px); min-width: 0; white-space: normal; padding: 12px; }.finance-row-actions > button { min-height: 44px; } }

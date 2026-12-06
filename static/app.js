@@ -19,7 +19,7 @@ let preferredLedger = "";
 let hiddenMetricAmounts = {incomeValue: true, expenseValue: true, remainingValue: true};
 const metricAmounts = {};
 let savingsSummary = null;
-const metricLabels = {incomeValue: "Thu nhập tổng", expenseValue: "Tổng chi", remainingValue: "Còn lại"};
+const metricLabels = {incomeValue: "Thu nhập tổng", expenseValue: "Tổng chi", remainingValue: "Số dư hiện có"};
 
 function renderMetricAmount(id) {
   const hidden = Boolean(hiddenMetricAmounts[id]);
@@ -301,18 +301,18 @@ function renderSummary(summary) {
   savingsSummary = summary;
   metricAmounts.incomeValue = money(summary.income);
   metricAmounts.expenseValue = money(summary.total_expense);
-  metricAmounts.remainingValue = money(summary.remaining);
+  metricAmounts.remainingValue = summary.balance_started ? money(summary.available_balance) : "Chưa theo dõi";
   Object.keys(metricLabels).forEach(renderMetricAmount);
   document.getElementById("expenseCount").textContent = `${summary.expense_count} khoản chi`;
 
   const remaining = document.getElementById("remainingValue");
-  remaining.className = summary.remaining >= 0 ? "positive" : "negative";
+  remaining.className = summary.available_balance >= 0 ? "positive" : "negative";
 
-  document.getElementById("savingRate").textContent = `${summary.saving_rate.toFixed(1)}%`;
+  document.getElementById("savingRate").textContent = `${(summary.income > 0 ? summary.saved_this_month / summary.income * 100 : 0).toFixed(1)}%`;
 
   document.getElementById("budgetAlert").classList.toggle(
     "hidden",
-    !(summary.income > 0 && summary.total_expense > summary.income)
+    !(summary.available_balance < 0)
   );
 }
 
@@ -336,7 +336,7 @@ function renderSavingsGoal(summary, period = "current", resetInput = false) {
   document.getElementById("savingsGoalLoadStatus").classList.add("hidden");
   document.getElementById("savingsGoalCard").classList.remove("hidden");
   const target = Number(summary.savings_goal || 0);
-  const saved = Math.max(0, Number(summary.remaining || 0));
+  const saved = Number((summary.year ? summary.saved_this_year : summary.saved_this_month) || 0);
   const percent = target ? Math.min(100, saved / target * 100) : 0;
   const scope = `${summary.year ? `Năm ${summary.year}` : summary.month.split("-").reverse().join("/")} · ${selectedGroup()?.name || "Cá nhân"}`;
   document.getElementById("savingsGoalScope").textContent = scope;
@@ -349,10 +349,10 @@ function renderSavingsGoal(summary, period = "current", resetInput = false) {
   document.getElementById("savingsGoalPercent").textContent = `${Math.floor(percent)}%`;
   document.getElementById("savingsGoalBar").value = percent;
   const status = document.getElementById("savingsGoalStatus");
-  status.textContent = saved >= target && target > 0 ? "Bạn đã đạt mục tiêu của kỳ này!" : `Còn thiếu ${money(target - saved)} để đạt mục tiêu.`;
+  status.textContent = `Đã vào heo kỳ này: ${money(saved)}. ${saved >= target && target > 0 ? "Đã đạt mục tiêu!" : `Còn thiếu ${money(target - saved)} so với mục tiêu.`}`;
   document.getElementById("savingsGoalExplanation").textContent = summary.year
-    ? "Mục tiêu năm độc lập với mục tiêu tháng. Tiến độ tạm tính từ tổng thu nhập trừ tổng chi tiêu của 12 tháng trong năm."
-    : "Tiến độ tạm tính từ thu nhập trừ chi tiêu của tháng, có thể thay đổi khi phát sinh khoản chi.";
+    ? "Tiến độ năm là tổng tiền vào heo qua các tháng trong năm. Mục tiêu năm chỉ dùng để theo dõi, không trừ thêm tiền."
+    : "Tiền vào heo = mục tiêu tháng, tối đa bằng số dư dương sau chuyển tiếp + thu nhập − chi tiêu. Thiếu tiền thì chỉ để dành phần đang có.";
   document.getElementById("savingsGoalCard").classList.toggle("goal-achieved", target > 0 && saved >= target);
   document.getElementById("removeSavingsGoal").classList.toggle("hidden", !target || !summary.can_edit_savings_goal);
   if (resetInput || !document.getElementById("savingsGoalDialog").open) MoneyInput.set(document.getElementById("savingsGoalInput"), target || "");
@@ -369,12 +369,24 @@ async function loadSavingsPeriod() {
   message.textContent = "Đang tải mục tiêu...";
   message.classList.remove("hidden");
   document.getElementById("savingsGoalCard").classList.add("hidden");
+  document.getElementById("piggyDetails").classList.add("hidden");
   document.getElementById("savingsGoalForm").classList.add("hidden");
   FieldErrors.clear(document.getElementById("savingsGoalInput"));
   try {
-    const summary = await api(`${savingsPeriodUrl()}/${period === "year" ? "savings-summary" : "summary"}`, {cache: "no-store"});
+    const url = savingsPeriodUrl();
+    const balanceMonth = period === "year" ? `${savingsYear.value}-12` : savingsMonth.value;
+    const [summary, balance] = await Promise.all([
+      api(`${url}/${period === "year" ? "savings-summary" : "summary"}`, {cache: "no-store"}),
+      api(`/api/months/${balanceMonth}/balance`, {cache: "no-store"})
+    ]);
     if (request !== savingsRequestVersion || version !== accountVersion || period !== savingsPeriod.value) return;
     renderSavingsGoal(summary, period, true);
+    document.getElementById("piggyDetails").classList.remove("hidden");
+    document.getElementById("piggyTotal").textContent = money(balance.piggy_total);
+    document.getElementById("piggyAsOf").textContent = `Tổng trong heo đến hết ${balanceMonth.split("-").reverse().join("/")} · ${selectedGroup()?.name || "Cá nhân"}`;
+    document.getElementById("piggyHistory").innerHTML = balance.history.filter(r => r.saved > 0 || r.goal > 0).reverse().map(r =>
+      `<article class="finance-row"><strong>${r.month.split("-").reverse().join("/")}</strong><p>Vào heo: ${money(r.saved)} / Mục tiêu: ${money(r.goal)}</p><small>Chuyển tiếp: ${money(r.available_balance)}</small></article>`
+    ).join("") || "<p>Heo chưa có tiền. Đặt mục tiêu tháng để tự phân bổ từ số dư còn lại.</p>";
   } catch (error) {
     if (request === savingsRequestVersion && version === accountVersion) message.textContent = `Không tải được mục tiêu: ${error.message}. Chọn lại kỳ để thử lại.`;
   }

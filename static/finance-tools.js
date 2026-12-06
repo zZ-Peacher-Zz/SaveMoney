@@ -120,7 +120,7 @@
     return loadList("comparisonContent", `${base()}/comparison?compare=${$("comparisonMonth").value}`, data => {
       const a = data.current, b = data.previous;
       const change = (x, y) => `${x >= y ? "+" : "−"}${money(Math.abs(x-y))} · ${y === 0 ? (x === 0 ? "Không đổi" : "Chưa có cơ sở %") : `${((x-y)/Math.abs(y)*100).toFixed(1)}%`}`;
-      $("comparisonContent").innerHTML = `<p>${esc(a.month)} so với ${esc(b.month)}</p>` + [["Thu nhập", a.income, b.income], ["Chi tiêu", a.total_expense, b.total_expense], ["Còn lại", a.remaining, b.remaining]].map(([name, x, y]) => `<article class="finance-row"><strong>${name}</strong><p>${money(x)} / ${money(y)}</p><small>${change(x,y)}</small></article>`).join("") + "<h3>Chi tiêu theo danh mục</h3>" + (data.categories.map(r => `<article class="finance-row"><strong>${esc(r.category)}</strong><p>${money(r.current)} / ${money(r.previous)}</p><small>${change(r.current,r.previous)}</small></article>`).join("") || "<p>Hai tháng chưa có khoản chi.</p>");
+      $("comparisonContent").innerHTML = `<p>${esc(a.month)} so với ${esc(b.month)}</p>` + [["Thu nhập", a.income, b.income], ["Chi tiêu", a.total_expense, b.total_expense], ["Chênh lệch thu chi", a.remaining, b.remaining]].map(([name, x, y]) => `<article class="finance-row"><strong>${name}</strong><p>${money(x)} / ${money(y)}</p><small>${change(x,y)}</small></article>`).join("") + "<h3>Chi tiêu theo danh mục</h3>" + (data.categories.map(r => `<article class="finance-row"><strong>${esc(r.category)}</strong><p>${money(r.current)} / ${money(r.previous)}</p><small>${change(r.current,r.previous)}</small></article>`).join("") || "<p>Hai tháng chưa có khoản chi.</p>");
     });
   }
   $("comparisonMonth").addEventListener("change", loadComparison);

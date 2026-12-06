@@ -13,11 +13,41 @@ from app.database import get_db
 from app.dependencies import Ledger, current_ledger
 from app.helpers import month_bounds, validate_month
 from app.models.user import User
-from app.models.savings import SavingsGoal, AnnualSavingsGoal
+from app.models.savings import SavingsGoal, AnnualSavingsGoal, OpeningBalance
+from app.balances import balance_snapshot
 from app.models.planning import IncomeEntry, CategoryBudget, RecurringExpense, RecurringPayment
 from app.schemas.finance import IncomePayload
 
 router = APIRouter()
+
+
+@router.get("/api/months/{month}/balance")
+def get_balance(month: str, db: Session = Depends(get_db), ledger: Ledger = Depends(current_ledger)):
+    return balance_snapshot(db, ledger, month, include_history=True)
+
+
+@router.put("/api/months/{month}/opening-balance")
+def set_opening_balance(month: str, payload: IncomePayload, db: Session = Depends(get_db), ledger: Ledger = Depends(current_ledger)):
+    month_bounds(month)
+    if ledger.group and ledger.group.owner_id != ledger.user.id:
+        raise HTTPException(403, "Chỉ chủ nhóm được thay đổi số dư đầu kỳ của gia đình.")
+    if db.bind.dialect.name == "postgresql":
+        from sqlalchemy.dialects.postgresql import insert
+    else:
+        from sqlalchemy.dialects.sqlite import insert
+    statement = insert(OpeningBalance).values(scope=savings_scope(ledger), month=month, amount=payload.amount)
+    db.execute(statement.on_conflict_do_update(index_elements=["scope"], set_={"month": month, "amount": payload.amount}))
+    db.commit()
+    return {"month": month, "amount": payload.amount}
+
+
+@router.delete("/api/months/{month}/opening-balance", status_code=204)
+def remove_opening_balance(month: str, db: Session = Depends(get_db), ledger: Ledger = Depends(current_ledger)):
+    month_bounds(month)
+    if ledger.group and ledger.group.owner_id != ledger.user.id:
+        raise HTTPException(403, "Chỉ chủ nhóm được thay đổi số dư đầu kỳ của gia đình.")
+    db.execute(delete(OpeningBalance).where(OpeningBalance.scope == savings_scope(ledger)))
+    db.commit()
 
 
 def savings_scope(ledger):
@@ -43,7 +73,8 @@ def year_savings_summary(year: str, db: Session = Depends(get_db), ledger: Ledge
     goal = db.get(AnnualSavingsGoal, (savings_scope(ledger), year))
     return {"year": year, "income": income, "total_expense": expense,
             "remaining": round(income - expense, 2), "savings_goal": goal.amount if goal else 0,
-            "can_edit_savings_goal": not ledger.group or ledger.group.owner_id == ledger.user.id}
+            "can_edit_savings_goal": not ledger.group or ledger.group.owner_id == ledger.user.id,
+            **balance_snapshot(db, ledger, f"{year}-12")}
 
 
 @router.put("/api/years/{year}/savings-goal")
@@ -126,6 +157,7 @@ def get_summary(month: str, db: Session = Depends(get_db), ledger: Ledger = Depe
         "categories": categories,
         "savings_goal": (goal.amount if (goal := db.get(SavingsGoal, (savings_scope(ledger), month))) else 0),
         "can_edit_savings_goal": not ledger.group or ledger.group.owner_id == ledger.user.id,
+        **balance_snapshot(db, ledger, month),
     }
 
 
